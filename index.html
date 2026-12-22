@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Подарки">
+<meta name="theme-color" content="#0a0a0f">
+<title>🎁 Генератор подарков</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --bg2: #12121a; --card: #18181f; --border: #26262f;
+    --text: #f0f0f5; --muted: #8a8a99; --accent: #a78bfa;
+    --accent2: #22d3ee; --danger: #f87171;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(167,139,250,0.15), transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(34,211,238,0.1), transparent 50%);
+    color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.6;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  .hero { text-align: center; margin-bottom: 24px; }
+  .hero h1 {
+    font-size: 32px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 6px;
+  }
+  .hero p { color: var(--muted); font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px; margin-bottom: 16px;
+  }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 12px 14px; background: var(--bg2);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 16px; font-family: inherit; color: var(--text);
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.15);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .budget-row { display: grid; grid-template-columns: 1fr 1fr 80px; gap: 10px; }
+  @media (max-width: 640px) {
+    .row, .budget-row { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 26px; }
+  }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff; border: none; padding: 16px 24px; border-radius: 12px;
+    font-size: 16px; font-weight: 700; cursor: pointer; width: 100%;
+    box-shadow: 0 4px 20px rgba(167,139,250,0.3);
+  }
+  .btn:disabled { opacity: 0.5; }
+  .btn-secondary {
+    background: var(--bg2); color: var(--text); border: 1px solid var(--border);
+    box-shadow: none; padding: 10px 14px; font-size: 13px; width: auto;
+  }
+  .result-card { display: none; }
+  .result-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    gap: 10px; flex-wrap: wrap;
+  }
+  .result-header h2 { font-size: 17px; }
+  .result { white-space: pre-wrap; font-size: 15px; line-height: 1.7; color: #d4d4dc; }
+  .idea-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .idea-block .title { font-weight: 700; font-size: 15px; color: #fff; margin-bottom: 4px; }
+  .idea-block .price { color: var(--accent2); font-size: 13px; font-weight: 600; }
+  .idea-block .desc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .cat-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; margin: 18px 0 8px;
+    color: var(--accent);
+  }
+  .cat-title.eco { color: #34d399; }
+  .cat-title.opt { color: var(--accent); }
+  .cat-title.pre { color: #fbbf24; }
+  .top3 {
+    background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(34,211,238,0.08));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 18px;
+  }
+  .top3 h3 { font-size: 15px; color: var(--accent); margin-bottom: 8px; }
+  .top3 ol { padding-left: 20px; font-size: 14px; }
+  .top3 li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>🎁 Генератор подарков</h1>
+    <p>Бесплатно, без API. Опиши, кому дарим — получи идеи</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label>Кому *</label>
+        <input type="text" id="recipient" placeholder="мама, друг, коллега...">
+      </div>
+      <div class="field">
+        <label>Возраст</label>
+        <input type="text" id="age" placeholder="55 или 30–40">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Пол</label>
+        <select id="gender">
+          <option value="не важно">не важно</option>
+          <option value="мужской">мужской</option>
+          <option value="женский">женский</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Повод</label>
+        <input type="text" id="occasion" placeholder="день рождения, Новый год...">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Хобби и интересы</label>
+      <textarea id="hobbies" placeholder="рыбалка, книги, игры, готовка, спорт..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Бюджет</label>
+      <div class="budget-row">
+        <input type="number" id="budgetMin" placeholder="от" value="1000">
+        <input type="number" id="budgetMax" placeholder="до" value="5000">
+        <select id="currency">
+          <option value="RUB">₽</option>
+          <option value="USD">$</option>
+          <option value="EUR">€</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Особые пожелания</label>
+      <textarea id="wishes" placeholder="без вещей, только впечатления, полезное..."></textarea>
+    </div>
+
+    <button class="btn" onclick="generate()">✨ Сгенерировать идеи</button>
+  </div>
+
+  <div class="card result-card" id="resultCard">
+    <div class="result-header">
+      <h2>Результат</h2>
+      <button class="btn btn-secondary" onclick="copyResult()">📋 Копировать</button>
+    </div>
+    <div id="result"></div>
+  </div>
+</div>
+
+<script>
+function generate() {
+  const recipient = document.getElementById('recipient').value.trim();
+  if (!recipient) {
+    alert('Укажи, кому дарим (поле «Кому»)');
+    return;
+  }
+
+  const ageStr = document.getElementById('age').value.trim();
+  const age = parseInt(ageStr) || 30;
+  const hobbies = document.getElementById('hobbies').value.trim().toLowerCase();
+  const min = parseInt(document.getElementById('budgetMin').value) || 1000;
+  const max = parseInt(document.getElementById('budgetMax').value) || 5000;
+  const currency = document.getElementById('currency').value;
+  const curSym = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '₽';
+  const occasion = document.getElementById('occasion').value.trim();
+  const wishes = document.getElementById('wishes').value.trim().toLowerCase();
+
+  const low = Math.round(min + (max - min) * 0.15);
+  const mid = Math.round(min + (max - min) * 0.5);
+  const high = Math.round(min + (max - min) * 0.85);
+
+  let ideas = [];
+
+  // Подбор по хобби
+  if (hobbies.includes('рыбалк') || hobbies.includes('рыб')) {
+    ideas.push({ t: 'Набор блёсен и воблеров', w: 'профильный подарок для рыбалки', p: low, where: 'рыболовный магазин', risk: 'может уже быть в арсенале' });
+    ideas.push({ t: 'Термос с кружкой', w: 'долго держит тепло на водоёме', p: low, where: 'маркетплейсы', risk: 'термосов может быть много' });
+    ideas.push({ t: 'Складной ящик для снастей', w: 'удобство на берегу', p: mid, where: 'рыболовный магазин', risk: 'зависит от способа ловли' });
+    ideas.push({ t: 'Эхолот-навигатор', w: 'помогает искать рыбу', p: high, where: 'спец. магазин', risk: 'нужен опыт использования' });
+  }
+  if (hobbies.includes('книг') || hobbies.includes('чит')) {
+    ideas.push({ t: 'Подарочное издание любимой книги', w: 'красивое издание в коллекцию', p: low, where: 'книжный магазин', risk: 'может уже быть прочитана' });
+    ideas.push({ t: 'Электронная книга', w: 'тысячи книг в одном устройстве', p: high, where: 'маркетплейсы', risk: 'могут предпочитать бумагу' });
+    ideas.push({ t: 'Подписка на аудиокниги (3 мес.)', w: 'слушать в дороге', p: low, where: 'онлайн', risk: 'не все любят аудио' });
+    ideas.push({ t: 'Настольная лампа с тёплым светом', w: 'уютное чтение вечером', p: mid, where: 'маркетплейсы', risk: 'вопрос свободного места' });
+  }
+  if (hobbies.includes('игр') || hobbies.includes('гейм') || hobbies.includes('комп')) {
+    ideas.push({ t: 'Подписка на игровой сервис (3 мес.)', w: 'новые игры без покупки дисков', p: low, where: 'онлайн', risk: 'нужна консоль/ПК' });
+    ideas.push({ t: 'Игровая мышь / коврик', w: 'комфорт за компьютером', p: mid, where: 'маркетплейсы', risk: 'могут быть придирчивы к модели' });
+    ideas.push({ t: 'Механическая клавиатура', w: 'тактильный кайф в играх', p: high, where: 'маркетплейсы', risk: 'шум и привыкание к свитчам' });
+  }
+  if (hobbies.includes('готовк') || hobbies.includes('кулинар') || hobbies.includes('еда')) {
+    ideas.push({ t: 'Набор специй в красивой коробке', w: 'для новых блюд', p: low, where: 'маркетплейсы', risk: 'аллергии и вкусы' });
+    ideas.push({ t: 'Хороший нож или набор ножей', w: 'база для кухни', p: mid, where: 'посудный магазин', risk: 'уже может быть хороший нож' });
+    ideas.push({ t: 'Мультиварка / аэрогриль', w: 'готовка проще', p: high, where: 'техника', risk: 'мало места на кухне' });
+  }
+  if (hobbies.includes('спорт') || hobbies.includes('фитнес') || hobbies.includes('бег') || hobbies.includes('зал')) {
+    ideas.push({ t: 'Спортивная бутылка + полотенце', w: 'нужно на тренировке', p: low, where: 'спортмагазин', risk: 'много похожих вещей' });
+    ideas.push({ t: 'Массажный ролик / гантели', w: 'восстановление и форма', p: mid, where: 'спортмагазин', risk: 'дублирование инвентаря' });
+    ideas.push({ t: 'Умные часы / фитнес-браслет', w: 'следить за прогрессом', p: high, where: 'электроника', risk: 'нужен свой аккаунт и совместимость' });
+  }
+  if (hobbies.includes('сад') || hobbies.includes('растен') || hobbies.includes('дач')) {
+    ideas.push({ t: 'Набор инструментов для сада', w: 'уход за растениями', p: low, where: 'сад-центр', risk: 'уже есть' });
+    ideas.push({ t: 'Кашпо или фитолампа', w: 'красиво и полезно для растений', p: mid, where: 'маркетплейсы', risk: 'вопрос стиля' });
+    ideas.push({ t: 'Автополив / мини-теплица', w: 'удобство для сада', p: high, where: 'сад-центр', risk: 'нужна установка' });
+  }
+  if (hobbies.includes('фото') || hobbies.includes('видео')) {
+    ideas.push({ t: 'Фотокнига из снимков', w: 'память в красивой обложке', p: mid, where: 'онлайн-сервис', risk: 'нужно собрать фото' });
+    ideas.push({ t: 'Штатив / свет для съёмки', w: 'лучше кадры', p: mid, where: 'маркетплейсы', risk: 'уже есть' });
+    ideas.push({ t: 'Объектив / вспышка', w: 'новые возможности', p: high, where: 'фото-магазин', risk: 'нужна совместимость с камерой' });
+  }
+  if (hobbies.includes('музык') || hobbies.includes('гитар')) {
+    ideas.push({ t: 'Подписка на стриминг (3 мес.)', w: 'музыка всегда с собой', p: low, where: 'онлайн', risk: 'может уже быть подписка' });
+    ideas.push({ t: 'Качественный кабель / аксессуары', w: 'для инструмента', p: low, where: 'муз-магазин', risk: 'узкая совместимость' });
+    ideas.push({ t: 'Наушники', w: 'погружение в звук', p: mid, where: 'электроника', risk: 'вопрос удобства и модели' });
+  }
+  if (hobbies.includes('искусств') || hobbies.includes('рисов') || hobbies.includes('творч')) {
+    ideas.push({ t: 'Набор скетчбуков и маркеров', w: 'для творчества', p: low, where: 'маркетплейсы', risk: 'свои предпочтения по материалам' });
+    ideas.push({ t: 'Онлайн-курс по рисованию', w: 'новые навыки', p: mid, where: 'онлайн', risk: 'нужно время' });
+    ideas.push({ t: 'Графический планшет', w: 'удобство цифрового рисунка', p: high, where: 'электроника', risk: 'привычка к бумаге' });
+  }
+
+  // Универсальные, если хобби не распознано
+  if (ideas.length === 0) {
+    ideas.push({ t: 'Набор для впечатлений (мастер-класс)', w: 'эмоции вместо вещей', p: mid, where: 'онлайн', risk: 'нужно выбрать дату' });
+    ideas.push({ t: 'Качественный термос или плед', w: 'уютная практичная вещь', p: low, where: 'маркетплейсы', risk: 'банально, но полезно' });
+    ideas.push({ t: 'Умная колонка', w: 'полезный гаджет для дома', p: mid, where: 'электроника', risk: 'вопрос приватности' });
+    ideas.push({ t: 'Сертификат на спа / массаж', w: 'забота о человеке', p: high, where: 'салон', risk: 'не все любят процедуры' });
+  }
+
+  // Возрастные корректировки
+  if (age < 14) {
+    ideas.push({ t: 'Набор для творчества', w: 'развитие и безопасность для ребёнка', p: low, where: 'детский магазин', risk: 'мелкие детали' });
+    ideas.push({ t: 'Конструктор', w: 'логика и мелкая моторика', p: mid, where: 'детский магазин', risk: 'возрастная маркировка' });
+  } else if (age >= 60) {
+    ideas.push({ t: 'Ортопедическая подушка', w: 'здоровье и комфорт для пожилых', p: mid, where: 'маркетплейсы', risk: 'нужен правильный размер' });
+    ideas.push({ t: 'Массажёр для спины / ног', w: 'забота о самочувствии', p: mid, where: 'маркетплейсы', risk: 'есть противопоказания' });
+  }
+
+  // Пожелания
+  if (wishes.includes('впечатл') || wishes.includes('без вещ')) {
+    ideas.unshift({ t: 'Билеты на концерт / выставку', w: 'яркое впечатление', p: mid, where: 'онлайн-кассы', risk: 'нужно попасть в дату' });
+    ideas.unshift({ t: 'Кулинарный или творческий мастер-класс', w: 'новый опыт и эмоции', p: mid, where: 'онлайн', risk: 'нужно свободное время' });
+  }
+
+  // Раскладываем по категориям
+  const cat = (price) => {
+    if (price <= low + (mid - low) * 0.6) return 'eco';
+    if (price < high) return 'opt';
+    return 'pre';
+  };
+
+  let eco = ideas.filter(i => cat(i.p) === 'eco');
+  let opt = ideas.filter(i => cat(i.p) === 'opt');
+  let pre = ideas.filter(i => cat(i.p) === 'pre');
+
+  // Добиваем, если категория пустая
+  if (eco.length === 0) eco.push({ t: 'Подарочная коробка со сладостями', w: 'приятно и безопасно', p: low, where: 'маркетплейсы', risk: 'аллергии' });
+  if (opt.length === 0) opt.push({ t: 'Настольная игра', w: 'весело в компании', p: mid, where: 'маркетплейсы', risk: 'уже есть' });
+  if (pre.length === 0) pre.push({ t: 'Качественный рюкзак / сумка', w: 'нужно всегда', p: high, where: 'маркетплейсы', risk: 'вопрос стиля' });
+
+  // Рендер результата
+  const card = document.getElementById('resultCard');
+  const resultEl = document.getElementById('result');
+  card.style.display = 'block';
+
+  let html = `<div style="margin-bottom:14px;font-size:14px;color:#8a8a99;">
+    <b>Кому:</b> ${recipient} · ${ageStr || 'возраст не указан'} · ${occasion || 'без повода'}<br>
+    <b>Хобби:</b> ${hobbies || 'не указано'}<br>
+    <b>Бюджет:</b> ${min}–${max} ${curSym}
+  </div>`;
+
+  function renderCategory(title, cls, arr) {
+    html += `<div class="cat-title ${cls}">${title}</div>`;
+    arr.forEach(i => {
+      html += `<div class="idea-block">
+        <div class="title">${i.t}</div>
+        <div class="price">~${i.p} ${curSym} · ${i.where}</div>
+        <div class="desc">💡 ${i.w}</div>
+        <div class="desc" style="color:#f87171;">⚠️ Риск: ${i.risk}</div>
+      </div>`;
+    });
+  }
+
+  renderCategory('Эконом', 'eco', eco);
+  renderCategory('Оптимум', 'opt', opt);
+  renderCategory('Премиум', 'pre', pre);
+
+  const top3 = [...eco, ...opt, ...pre].slice(0, 3);
+  html += `<div class="top3">
+    <h3>✨ Топ-3 рекомендации</h3>
+    <ol>${top3.map(i => `<li><b>${i.t}</b> (~${i.p} ${curSym})</li>`).join('')}</ol>
+  </div>`;
+
+  html += `<div style="margin-top:14px;font-size:13px;color:#8a8a99;">
+    ❓ Уточни: есть ли аллергии, размер одежды, что уже дарили?
+  </div>`;
+
+  resultEl.innerHTML = html;
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(document.getElementById('result').innerText)
+    .then(() => alert('Скопировано!'));
+}
+</script>
+</body>
+</html>
